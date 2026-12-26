@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobFinder - Career Portal</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+body { background: #f4f6fc; color: #222; }
+
+header { background: #5146d8; color: white; padding: 20px; }
+header h2 { font-size: 23px; }
+
+.container { max-width: 950px; margin: auto; padding: 20px; }
+
+.welcome {
+    background: linear-gradient(120deg, #5146d8, #8278f5);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+.welcome h1 { margin-bottom: 10px; }
+
+input, select {
+    padding: 13px;
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+.filters { display: flex; gap: 10px; flex-wrap: wrap; }
+.filters input { flex: 2; min-width: 180px; }
+.filters select { flex: 1; min-width: 130px; }
+
+.section-title { margin: 25px 0 15px; }
+
+.jobs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 15px;
+}
+
+.job-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #00000010;
+}
+.job-card h3 { color: #5146d8; margin-bottom: 10px; }
+.job-card p { margin: 9px 0; color: #555; font-size: 14px; }
+
+.actions { display: flex; gap: 8px; margin-top: 15px; }
+button { cursor: pointer; }
+.primary, .secondary { padding: 10px; border: none; border-radius: 7px; }
+.primary { background: #5146d8; color: white; }
+.primary:disabled { opacity: 0.6; cursor: default; }
+.secondary { background: #eeeaff; color: #5146d8; }
+
+nav {
+    display: flex;
+    justify-content: space-around;
+    background: white;
+    padding: 15px 5px;
+    position: sticky;
+    bottom: 0;
+    box-shadow: 0 -2px 10px #00000010;
+}
+nav button { border: none; background: none; color: #5146d8; font-weight: bold; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+.profile { background: white; padding: 25px; border-radius: 12px; line-height: 2; }
+
+footer { text-align: center; padding: 20px; color: #777; }
+
+@media (max-width: 500px) {
+    .container { padding: 13px; }
+    header h2 { font-size: 19px; }
+    nav { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h2>💼 JobFinder</h2>
+</header>
+
+<div class="container">
+
+    <section id="home" class="page active">
+        <div class="welcome">
+            <h1>Hello, <span id="welcomeName">Job Seeker</span>! 👋</h1>
+            <p>Discover your dream job and build your career.</p>
+        </div>
+
+        <div class="filters">
+            <input type="text" id="search"
+                placeholder="Search jobs, companies or cities..."
+                oninput="displayJobs()">
+
+            <select id="category" onchange="displayJobs()">
+                <option value="All">All Categories</option>
+                <option value="Development">Development</option>
+                <option value="Design">Design</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Data">Data Science</option>
+            </select>
+        </div>
+
+        <h2 class="section-title">Available Jobs</h2>
+        <div class="jobs" id="jobList"></div>
+    </section>
+
+    <section id="saved" class="page">
+        <h2 class="section-title">❤️ Saved Jobs</h2>
+        <div class="jobs" id="savedList"></div>
+    </section>
+
+    <section id="applied" class="page">
+        <h2 class="section-title">📋 Applied Jobs</h2>
+        <div class="jobs" id="appliedList"></div>
+    </section>
+
+    <section id="profile" class="page">
+        <h2 class="section-title">My Profile</h2>
+        <div class="profile">
+            <h2>👤 Job Seeker</h2>
+            <p>Name: <span id="profileName">Guest User</span></p>
+            <p>Email: <span id="profileEmail">guest@example.com</span></p>
+            <p>Application Status: Active</p>
+
+            <input type="text" id="nameInput" placeholder="Enter your name">
+            <input type="email" id="emailInput" placeholder="Enter your email">
+
+            <button class="primary" onclick="saveProfile()">Update Profile</button>
+        </div>
+    </section>
+
+</div>
+
+<nav>
+    <button onclick="showPage('home')">🏠 Home</button>
+    <button onclick="showPage('saved')">❤️ Saved</button>
+    <button onclick="showPage('applied')">📋 Applied</button>
+    <button onclick="showPage('profile')">👤 Profile</button>
+</nav>
+
+<footer>JobFinder Mobile Application | Capstone Project</footer>
+
+<script>
+const jobs = [
+    { id: 1, title: "Frontend Developer", company: "Tech Solutions", location: "Coimbatore",
+      salary: "₹3-5 LPA", category: "Development",
+      description: "Develop responsive websites using HTML, CSS and JavaScript." },
+    { id: 2, title: "UI/UX Designer", company: "Creative Studio", location: "Chennai",
+      salary: "₹4-6 LPA", category: "Design",
+      description: "Design user-friendly mobile and web interfaces." },
+    { id: 3, title: "Python Developer", company: "Innovate Tech", location: "Bangalore",
+      salary: "₹5-7 LPA", category: "Development",
+      description: "Build applications using Python and databases." },
+    { id: 4, title: "Digital Marketing", company: "Growth Media", location: "Coimbatore",
+      salary: "₹3-4 LPA", category: "Marketing",
+      description: "Manage digital campaigns and social media." },
+    { id: 5, title: "Data Analyst", company: "Data World", location: "Chennai",
+      salary: "₹4-6 LPA", category: "Data",
+      description: "Analyse data and create meaningful reports." }
+];
+
+let savedJobs = JSON.parse(localStorage.getItem("savedJobs")) || [];
+let appliedJobs = JSON.parse(localStorage.getItem("appliedJobs")) || [];
+
+function displayJobs() {
+    const search = document.getElementById("search").value.trim().toLowerCase();
+    const category = document.getElementById("category").value;
+
+    const filtered = jobs.filter(job =>
+        (job.title.toLowerCase().includes(search) ||
+         job.company.toLowerCase().includes(search) ||
+         job.location.toLowerCase().includes(search)) &&
+        (category === "All" || job.category === category)
+    );
+
+    document.getElementById("jobList").innerHTML =
+        filtered.length ? filtered.map(createCard).join("") : "<p>No jobs found.</p>";
+}
+
+function createCard(job) {
+    const applied = appliedJobs.includes(job.id);
+    const saved = savedJobs.includes(job.id);
+
+    return `
+    <div class="job-card">
+        <h3>${job.title}</h3>
+        <p>🏢 ${job.company}</p>
+        <p>📍 ${job.location}</p>
+        <p>💰 ${job.salary}</p>
+        <p>${job.description}</p>
+        <div class="actions">
+            <button class="primary" onclick="applyJob(${job.id})" ${applied ? "disabled" : ""}>
+                ${applied ? "Applied ✓" : "Apply"}
+            </button>
+            <button class="secondary" onclick="saveJob(${job.id})">
+                ${saved ? "Saved ❤️" : "Save ♡"}
+            </button>
+        </div>
+    </div>`;
+}
+
+function saveJob(id) {
+    if (savedJobs.includes(id)) {
+        savedJobs = savedJobs.filter(item => item !== id);
+    } else {
+        savedJobs.push(id);
+    }
+    localStorage.setItem("savedJobs", JSON.stringify(savedJobs));
+    refreshLists();
+}
+
+function applyJob(id) {
+    if (appliedJobs.includes(id)) return;
+
+    appliedJobs.push(id);
+    localStorage.setItem("appliedJobs", JSON.stringify(appliedJobs));
+    refreshLists();
+    alert("Application submitted successfully!");
+}
+
+function displayList(elementId, ids, emptyMessage) {
+    document.getElementById(elementId).innerHTML =
+        ids.length
+            ? ids.map(id => createCard(jobs.find(job => job.id === id))).join("")
+            : `<p>${emptyMessage}</p>`;
+}
+
+function refreshLists() {
+    displayJobs();
+    displayList("savedList", savedJobs, "No saved jobs yet.");
+    displayList("appliedList", appliedJobs, "No applications yet.");
+}
+
+function showPage(page) {
+    document.querySelectorAll(".page").forEach(section => section.classList.remove("active"));
+    document.getElementById(page).classList.add("active");
+}
+
+function saveProfile() {
+    const name = document.getElementById("nameInput").value.trim();
+    const email = document.getElementById("emailInput").value.trim();
+
+    if (!name || !email) {
+        alert("Please enter your name and email.");
+        return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert("Please enter a valid email.");
+        return;
+    }
+
+    localStorage.setItem("userName", name);
+    localStorage.setItem("userEmail", email);
+    loadProfile();
+    alert("Profile updated successfully!");
+}
+
+function loadProfile() {
+    const name = localStorage.getItem("userName");
+
+    document.getElementById("profileName").textContent = name || "Guest User";
+    document.getElementById("welcomeName").textContent = name || "Job Seeker";
+    document.getElementById("profileEmail").textContent =
+        localStorage.getItem("userEmail") || "guest@example.com";
+}
+
+refreshLists();
+loadProfile();
+</script>
+
+</body>
+</html>
